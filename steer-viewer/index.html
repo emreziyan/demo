@@ -36,6 +36,11 @@ input[type=range]{width:130px;accent-color:#d7d9dc}
 @media(prefers-reduced-motion:reduce){.tech,.tech.on,#lead,#lead g{transition:none}}
 @media(max-width:640px){.steps #shut{margin-left:2px}.bar{justify-content:center}button{padding:10px 8px;font-size:13px}}
 @media(max-width:900px){.bar{justify-content:center}.nav{margin:0 auto;order:-1}}
+.opt{display:grid;grid-template-columns:1fr 130px 1fr;gap:6px}.opt label{display:contents}.opt span,#clay{padding:10px 12px;text-align:center}.opt input{width:130px;margin:0}.open .opt{display:none}
+@media(min-width:1200px){.opt{position:absolute;left:50%;transform:translateX(-50%)}}
+@media(max-width:1199px){.opt{order:-2;margin:0 calc(50% - 134px);width:268px}#hint{bottom:138px}}
+@media(max-width:900px){#hint{bottom:192px}.framed #hint{bottom:192px}}
+@media(max-width:640px){.framed #hint{bottom:236px}}
 @media(max-width:640px){.views{gap:1px}.views button{padding:10px 7px}.framed .bar{margin-bottom:44px}}
 </style><script>if(self!==top)document.documentElement.classList.add('framed')</script></head><body>
 <canvas id="c" tabindex="0" aria-label="3D tyre. Drag or use the arrow keys to rotate, scroll or plus and minus to zoom."></canvas>
@@ -43,6 +48,7 @@ input[type=range]{width:130px;accent-color:#d7d9dc}
 <div class="bar"><div class="views" role="group" aria-label="View">
 <button data-v="hero" aria-pressed="true">Three-quarter</button><button data-v="side" aria-pressed="false">Sidewall</button><button data-v="front" aria-pressed="false">Tread</button><button data-v="macro" aria-pressed="false">Close-up</button><button id="detail" aria-expanded="false">Detail</button></div>
 <div class="steps" role="group" aria-label="Technologies"><button data-s="1" aria-pressed="false">PROGEA</button><button data-s="2" aria-pressed="false">LEDB</button><button data-s="3" aria-pressed="false">SHTB</button><button data-s="4" aria-pressed="false">COBe</button><button id="shut">Close</button></div>
+<div class="opt"><label><span>Light</span><input id="lt" type="range" min="-90" max="90" value="90"></label><button id="clay" aria-pressed="false">Clay</button></div>
 <div class="nav" role="group" aria-label="3D navigation"><button data-n="left" aria-label="Rotate left" title="Rotate left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button data-n="right" aria-label="Rotate right" title="Rotate right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button data-n="up" aria-label="Tilt up" title="Tilt up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button><button data-n="down" aria-label="Tilt down" title="Tilt down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><button data-n="out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button data-n="in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button><button data-n="reset" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 13.5"/></svg></button></div></div>
 <p id="hint"><span class="m">Drag to rotate, scroll to zoom, right-drag to move</span><span class="f">Drag to rotate, pinch to zoom, two fingers to move</span></p>
 <svg id="lead" aria-hidden="true"><g style="opacity:0"><path/><circle r="5"/></g><g style="opacity:0"><path/><circle r="5"/></g><g style="opacity:0"><path/><circle r="5"/></g><g style="opacity:0"><path/><circle r="5"/></g></svg>
@@ -128,9 +134,10 @@ async function tex(b,u){let im=await createImageBitmap(new Blob([bytes(b)],{type
 await tex(D.nrmT,0);await tex(D.colT,1);await tex(D.ormT,2);
 const homeDD=as=>Math.max(5,3.19/as),home=()=>{const as=cv.clientWidth/cv.clientHeight;return homeDD(as)/Math.max(1,1.12/as)};
 const V={hero:{y:42,p:4,get d(){return home()},r:0,t:[0,-.073,0]},side:{y:90,p:0,get d(){return home()},r:0,t:[0,-.073,0]},front:{y:0,p:3,get d(){return home()},r:0,t:[0,-.073,0]},macro:{y:52,p:14,d:1.3,r:14,t:[.13,.24,0]}};
-let cur={...V.hero,t:[...V.hero.t]},to={...V.hero,t:[...V.hero.t]},dirty=true,lt=90,clay=0;   // light fixed at the far (Clay) end of the former slider
+let cur={...V.hero,t:[...V.hero.t]},to={...V.hero,t:[...V.hero.t]},dirty=true,lt=90,clay=0;   // opens on the approved look: light at the Clay end
 const btn=[...document.querySelectorAll('[data-v]')],mark=n=>(shot=n,btn).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===n));
 let shot='hero';const go=n=>{fly=null;const g=V[n];to={...g,t:[...g.t]};to.y+=360*Math.round((cur.y-to.y)/360);mark(n);dirty=true};btn.forEach(b=>b.onclick=()=>go(b.dataset.v));
+document.getElementById('lt').oninput=e=>{lt=+e.target.value;dirty=true};const cb=document.getElementById('clay');cb.onclick=()=>{clay=1-clay;cb.setAttribute('aria-pressed',!!clay);dirty=true};
 const pts=new Map();let pd=0,pc=null,move=false,vel=[0,0,0];const drop=e=>{pts.delete(e.pointerId);pd=0;pc=null};
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);pd=0;pc=null;move=e.button===2||e.shiftKey;vel=[0,0,0]};
 cv.onpointerup=e=>{const one=pts.size===1&&!move&&performance.now()-vel[2]<60;drop(e);if(one&&!still)spin(vel[0]*110,vel[1]*70)};cv.onpointercancel=drop;   // a short glide on release
@@ -142,7 +149,7 @@ cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;const n=[e.client
  if(pts.size===1){if(move)return pan(x,y);const t=performance.now(),l=Math.max(8,t-vel[2]);vel=[vel[0]*.6+x*.32/l*.4,vel[1]*.6+y*.25/l*.4,t];spin(x*.32,y*.25)}
  else{const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(pd)zoom(pd/d);if(pc)pan(c[0]-pc[0],c[1]-pc[1]);pd=d;pc=c;vel=[0,0,0]}};
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.0012))},{passive:false});
-window.onkeydown=e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='0')return NAV.reset();const m={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,5],ArrowDown:[0,-5]}[e.key];if(m){spin(...m);e.preventDefault()}else if(e.key==='+'||e.key==='=')zoom(.88);else if(e.key==='-')zoom(1.14)};
+window.onkeydown=e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.target.id==='lt')return;if(e.key==='0')return NAV.reset();const m={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,5],ArrowDown:[0,-5]}[e.key];if(m){spin(...m);e.preventDefault()}else if(e.key==='+'||e.key==='=')zoom(.88);else if(e.key==='-')zoom(1.14)};
 const sub=(a,b)=>a.map((v,i)=>v-b[i]),cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nm=a=>{const l=Math.hypot(...a);return a.map(v=>v/l)},dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ---- inside the tyre: every layer is a swept solid or a set of real cords, clipped at its own angle (degrees from the cut) ----
